@@ -261,7 +261,7 @@ body{background:#fffdfa}
 .footer-grid h3{color:#30281f}
 .footer-grid a:not(.footer-brand){color:#5d554b}
 .footer-bottom{border-top-color:#e2d7c5;color:#70685f}
-.footer-brand img{mix-blend-mode:multiply}
+.logo img,.footer-brand img{mix-blend-mode:multiply}
 /* Treść stron Markdown bez opakowania w .container: np. /fundacja/. */
 #main>p,#main>h1,#main>h2,#main>h3,#main>h4,#main>ul,#main>ol,#main>dl,
 #main>blockquote,#main>table,#main>pre,#main>hr{
@@ -431,6 +431,16 @@ body{background:#fffdfa}
 .hymnal-lyrics strong{font-weight:800}
 .hymnal-song-nav{border-top:1px solid #e6e4dd;margin-top:55px;padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .hymnal-song-nav a{text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:13px}
-.hymnal-song-download{font-size:12px;color:#637269;margin-top:30px}
-.hymnal-song-download a{text-decoration:underline}
+.hymnal-song-download{margin-top:30px}
+.hymnal-song-download .btn{text-decoration:none}
+.hymnal-quick-search{margin:0 0 30px;padding:18px;background:var(--cream);border:1px solid var(--border);border-radius:3px}
+.hymnal-quick-search label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
+.hymnal-quick-search .hymnal-toolbar{gap:8px;margin-bottom:0;flex-wrap:nowrap}
+.hymnal-quick-search .hymnal-search{max-width:none;min-width:0;width:100%;font:inherit}
+.hymnal-quick-search .btn{cursor:pointer;flex:none}
+.hymnal-quick-search .hymnal-counter:not(:empty){margin-top:10px}
+.hymnal-quick-search .hymnal-list{grid-template-columns:1fr;max-height:260px;overflow-y:auto;margin-top:8px;background:var(--paper)}
+.hymnal-quick-search .hymnal-list a{padding:11px 8px}
+.hymnal-quick-search .hymnal-empty{padding:12px 0 0}
+@media(max-width:400px){.hymnal-quick-search{padding:12px}.hymnal-quick-search .hymnal-toolbar{flex-wrap:wrap}.hymnal-quick-search .hymnal-search{flex-basis:100%}}
 @media(max-width:720px){.hymnal-hero{padding:45px 0}.hymnal-list{grid-template-columns:1fr}.hymnal-section{padding:30px 0 70px}.hymnal-song-layout{padding:32px 0 65px}.hymnal-song-nav{align-items:start}}

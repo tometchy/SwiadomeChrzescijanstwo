@@ -71,6 +71,10 @@ jobs:
             fi
           done
           python3 scripts/rebuild_large_assets.py --output _site
+      - name: Build and validate social link previews
+        run: |
+          python3 tests/test_social_previews.py
+          python3 scripts/build_social_previews.py --site _site
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

@@ -79,3 +79,14 @@ Podgląd można opublikować z niekompletnym raportem WYŁĄCZNIE wtedy, gdy **w
 - Ponadto **13 dodatkowych rzeczywistych fotografii** jest dostępnych w galeriach wybranych tytułów. Ich kopie przygotowane przez generator frontów nie są liczone podwójnie.
 - Przy sześciu pozostałych książkach generator zachowuje czytelną typograficzną okładkę zamiast podstawiać niezweryfikowane zdjęcie innego wydania. Metadane źródłowe i stare tytuły pozostają nietknięte.
 - Testy katalogu sprawdzają zgodność wszystkich lokalnych ścieżek do głównego zdjęcia oraz zdjęć dodatkowych. Nowe zdjęcia pobierane są tylko z potwierdzonych produktów właściwego wydawnictwa.
+
+
+### Podglądy udostępnianych linków (Open Graph / X)
+
+- Wspólny layout przekazuje metadane Jekylla do `scripts/build_social_previews.py`. Publikacja Pages automatycznie generuje podglądy statyczne w nagłówku HTML, bez JavaScriptu. Istniejące znaczniki SEO, poza zastępowanymi znacznikami Open Graph i Twitter, oraz treść stron zostają zachowane.
+- Książki i broszury używają frontów autentycznych okładek (lub logo, gdy brak okładki). Autor, podtytuł i istniejący opis trafiają do opisu podglądu. Artykuły używają autora, krótkiego fragmentu oryginalnego tekstu i odpowiedniego lokalnego obrazu, jeżeli jest dostępny.
+- Pieśni mają numer, tytuł, fragment tekstu i logo; strona śpiewnika korzysta z istniejącej okładki EPUB. Strona główna i katalogi mają własne tytuły/opisy i logo wydawnictwa.
+- Opcjonalne pole front matter `social_image` wskazuje lokalną grafikę danej podstrony; obsługiwane są też `image` (ścieżka lub obiekt z `path`) i `image_url`. Dla książek pierwszeństwo ma rzeczywista okładka. Nie pobieramy obrazów z obcych serwerów podczas budowania.
+- Obrazy podglądów to osobne kwadratowe JPEG 800 × 800 px, z zachowanymi proporcjami, bez kadrowania i bez modyfikacji źródeł. Nazwy zależą od zawartości grafiki, aby zmiana obrazka miała nowy URL. Adresy są wyliczane z `url` i `baseurl` Jekylla; przy przeprowadzce na docelową domenę nie wymagają zmian w generatorze.
+- Oryginalne archiwalne kopie `archiwum/swch` i `archiwum/wswch` pozostają nietknięte zgodnie z wymogiem zgodności bajtowej.
+- Lokalnie po zbudowaniu Jekylla i odtworzeniu zasobów: `python3 tests/test_social_previews.py && python3 scripts/build_social_previews.py --site _site` (Pillow i BeautifulSoup4). Generator uruchamia się na świeżym buildzie, nie na już przetworzonym katalogu `_site`.

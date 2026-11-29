@@ -53,7 +53,10 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(build(site), 7)
             self.assertEqual(archived.read_bytes(), original_archive)
             def tags(path):
-                soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+                raw = path.read_text(encoding="utf-8")
+                self.assertIn('<meta property="og:title" content="', raw[:3000])
+                self.assertIn('<meta property="og:image" content="', raw[:3000])
+                soup = BeautifulSoup(raw, "html.parser")
                 self.assertIsNone(soup.select_one('[name="social-preview-source"]'))
                 self.assertIsNotNone(soup.select_one('[type="application/ld+json"]'))
                 self.assertEqual(len(soup.select('[property="og:title"]')), 1)
@@ -63,6 +66,8 @@ class PreviewTests(unittest.TestCase):
                 self.assertEqual(result["og:image"], result["twitter:image"])
                 self.assertTrue(result["og:url"].startswith(ROOT))
                 image_path = site / urlsplit(result["og:image"]).path.removeprefix(urlsplit(ROOT).path)
+                self.assertLess(image_path.stat().st_size, 300000)
+                self.assertEqual(soup.title.get_text(), result["og:title"])
                 with Image.open(image_path) as image:
                     self.assertEqual(image.size, (800, 800))
                     self.assertEqual(image.format, "JPEG")

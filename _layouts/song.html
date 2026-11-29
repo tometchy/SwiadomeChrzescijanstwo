@@ -9,6 +9,16 @@ layout: default
 <section class="hymnal-song-layout"><div class="container">
 <article class="hymnal-song-page" data-epub-song="{{ page.number }}">
 <nav class="hymnal-crumbs" aria-label="Ścieżka"><a href="{{ '/spiewnik/' | relative_url }}">Śpiewnik</a> / Pieśń {{ page.number }}</nav>
+<form class="hymnal-quick-search" role="search" action="{{ '/spiewnik/' | relative_url }}#lista-piesni" method="get">
+<label for="hymnal-search">Znajdź inną pieśń</label>
+<div class="hymnal-toolbar">
+<input id="hymnal-search" class="hymnal-search" name="q" type="search" placeholder="Numer, tytuł lub słowa pieśni…" autocomplete="off" aria-controls="hymnal-list">
+<button class="btn btn-outline" type="submit">Szukaj</button>
+</div>
+<p class="hymnal-counter" id="hymnal-count" aria-live="polite"></p>
+<ol class="hymnal-list" id="hymnal-list" hidden></ol>
+<p class="hymnal-empty" id="hymnal-empty" hidden>Nie znaleziono pieśni. Spróbuj innego słowa lub numeru.</p>
+</form>
 <div class="hymnal-kicker">PIEŚŃ NR {{ page.number }}</div>
 <h1>{{ page.title | escape }}</h1>
 <div class="hymnal-lyrics" data-epub-lyrics>{{ content }}</div>
@@ -17,5 +27,6 @@ layout: default
 <a href="{{ '/spiewnik/' | relative_url }}">Wszystkie pieśni</a>
 {% if next_song %}<a href="{{ next_song.url | relative_url }}">Następna {{ next_song.number }}. →</a>{% else %}<span></span>{% endif %}
 </nav>
-<p class="hymnal-song-download"><a href="{{ '/spiewnik/Spiewnik-Torun.epub' | relative_url }}" download>Pobierz cały śpiewnik w EPUB</a></p>
+<p class="hymnal-song-download"><a class="btn btn-primary" href="{{ '/spiewnik/Spiewnik-Torun.epub' | relative_url }}" download>Pobierz cały śpiewnik (EPUB) <span aria-hidden="true">↓</span></a></p>
 </article></div></section>
+<script defer src="{{ '/assets/js/hymnal.js' | relative_url }}"></script>

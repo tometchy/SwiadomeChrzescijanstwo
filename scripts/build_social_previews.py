@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from html import escape
 import re
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -76,7 +77,7 @@ def local_image(site, root_url, canonical, src):
 def make_image(site, source, *, logo=False):
     """Square JPEG keeps the whole cover/wordmark visible in chat thumbnails."""
     rel = source.relative_to(site.resolve()).as_posix()
-    key = hashlib.sha256(source.read_bytes()).hexdigest()[:16]
+    key = hashlib.sha256(b"social-v2:" + source.read_bytes()).hexdigest()[:16]
     name = ("logo-" if logo else "image-") + key + ".jpg"
     output = site / "assets/img/social" / name
     if not output.exists():
@@ -91,7 +92,12 @@ def make_image(site, source, *, logo=False):
             canvas = Image.new("RGB", (800, 800), "white")
             canvas.paste(picture, ((800-picture.width)//2, (800-picture.height)//2), picture)
             output.parent.mkdir(parents=True, exist_ok=True)
-            canvas.save(output, "JPEG", quality=88, optimize=True)
+            for quality in (88, 78, 65, 50):
+                canvas.save(output, "JPEG", quality=quality, optimize=True)
+                if output.stat().st_size < 300_000:
+                    break
+            if output.stat().st_size >= 300_000:
+                raise ValueError(f"Social image too large: {output}")
     return output.relative_to(site).as_posix()
 
 
@@ -198,12 +204,31 @@ def build(site):
         for tag in soup.head.find_all("meta"):
             if any(str(tag.get(attr, "")).lower().startswith(("og:", "twitter:")) for attr in ("name", "property")):
                 tag.decompose()
-        for key, value in tags.items():
-            attrs = {"property" if key.startswith("og:") else "name": key, "content": value}
-            soup.head.append(soup.new_tag("meta", attrs=attrs))
-            soup.head.append("\n")
+        # Keep the tags first (after charset), in the conventional attribute order.
+        # Some link scrapers are much less permissive than HTML parsers.
+        for name, value in (("title", tags["og:title"]), ("description", tags["og:description"])):
+            if name == "title":
+                if soup.head.title:
+                    soup.head.title.string = value
+                else:
+                    soup.head.append(soup.new_tag("title"))
+                    soup.head.title.string = value
+            else:
+                description = soup.head.find("meta", attrs={"name": "description"})
+                if description:
+                    description["content"] = value
+                else:
+                    soup.head.append(soup.new_tag("meta", attrs={"name": "description", "content": value}))
+        block = '\n'.join(
+            f'<meta {"property" if key.startswith("og:") else "name"}="{key}" content="{escape(value, quote=True)}">'
+            for key, value in tags.items()
+        )
+        head = str(soup.head)
+        charset = re.search(r'<meta\\s+charset=[^>]+>', head, flags=re.I)
+        pos = charset.end() if charset else head.index(">") + 1
+        head = head[:pos] + '\n' + block + '\n' + head[pos:]
         # Rewrite the head only; the original rendered body stays byte-for-byte intact.
-        path.write_text(HEAD.sub(lambda _: str(soup.head), html, count=1), encoding="utf-8")
+        path.write_text(HEAD.sub(lambda _: head, html, count=1), encoding="utf-8")
         total += 1
     if not total:
         raise ValueError("No Jekyll social preview markers found")

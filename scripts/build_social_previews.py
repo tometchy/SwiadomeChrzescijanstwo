@@ -130,6 +130,12 @@ def metadata(site, path, soup, hint):
     if not canonical.startswith(("https://", "http://")):
         raise ValueError(f"Missing absolute site URL: {path}")
     kind = hint.get("data-kind", "")
+    if not kind:
+        # Collection paths also identify documents if Liquid omits collection metadata.
+        for prefix, collection in (("/spiewnik/piesni/", "piesni"), ("/ksiazki/", "ksiazki"), ("/broszury/", "broszury"), ("/czytelnia/", "artykuly")):
+            if route.startswith(prefix) and route != prefix:
+                kind = collection
+                break
     title = clean(hint.get("data-title")) or text_of(soup.select_one("main h1")) or BRAND
     title = re.sub(r"\s*[—–|]\s*" + BRAND + r"$", "", title).strip() or BRAND
     author = clean(hint.get("data-author"))

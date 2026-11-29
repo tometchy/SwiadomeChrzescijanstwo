@@ -224,7 +224,7 @@ def build(site):
             for key, value in tags.items()
         )
         head = str(soup.head)
-        charset = re.search(r'<meta\\s+charset=[^>]+>', head, flags=re.I)
+        charset = re.search(r'<meta\s+charset=[^>]+>', head, flags=re.I)
         pos = charset.end() if charset else head.index(">") + 1
         head = head[:pos] + '\n' + block + '\n' + head[pos:]
         # Rewrite the head only; the original rendered body stays byte-for-byte intact.

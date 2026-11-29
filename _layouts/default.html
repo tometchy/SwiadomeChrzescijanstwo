@@ -4,6 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f6f3">
 {% seo %}
+{% assign preview_image = page.social_image | default: page.image.path | default: page.image | default: page.image_url %}
+<meta name="social-preview-source"
+      data-root="{{ '/' | absolute_url | escape }}"
+      data-route="{{ page.url | escape }}"
+      data-kind="{{ page.collection | escape }}"
+      data-title="{{ page.title | strip_html | escape }}"
+      data-description="{{ page.description | strip_html | normalize_whitespace | escape }}"
+      data-site-description="{{ site.description | strip_html | normalize_whitespace | escape }}"
+      data-author="{{ page.author | escape }}"
+      data-subtitle="{{ page.subtitle | escape }}"
+      data-number="{{ page.number | escape }}"
+      data-cover="{{ page.cover_url | escape }}"
+      data-image="{{ preview_image | escape }}">
 <link rel="icon" type="image/png" sizes="64x64" href="{{ '/assets/img/favicon-gray-transparent.png' | relative_url }}?v=20261119b">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 <link rel="alternate" type="application/rss+xml" title="Artykuły" href="{{ '/feed.xml' | relative_url }}">

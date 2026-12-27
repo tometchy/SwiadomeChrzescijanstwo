@@ -19,7 +19,6 @@
       data-image="{{ preview_image | escape }}">
 <link rel="icon" type="image/png" sizes="64x64" href="{{ '/assets/img/favicon-gray-transparent.png' | relative_url }}?v=20261119b">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
-<link rel="alternate" type="application/rss+xml" title="Artykuły" href="{{ '/feed.xml' | relative_url }}">
 </head>
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
@@ -33,8 +32,7 @@
     <nav class="primary-nav" id="primary-nav" aria-label="Nawigacja główna">
       <a href="{{ '/' | relative_url }}" {% if page.url == '/' %}aria-current="page"{% endif %}>Strona główna</a>
       <a href="{{ '/spiewnik/' | relative_url }}" {% if page.url contains '/spiewnik/' %}aria-current="page"{% endif %}>Śpiewnik</a>
-      <a href="{{ '/ksiazki/' | relative_url }}" {% if page.url contains '/ksiazki/' %}aria-current="page"{% endif %}>Książki</a>
-      <a href="{{ '/czytelnia/' | relative_url }}" {% if page.url contains '/czytelnia/' or page.url contains '/broszury/' %}aria-current="page"{% endif %}>Czytelnia</a>
+      <a href="{{ '/ksiazki/' | relative_url }}" {% if page.url contains '/ksiazki/' or page.url contains '/broszury/' %}aria-current="page"{% endif %}>Katalog wydawniczy</a>
       <a href="{{ '/przeklad-torunski/' | relative_url }}" {% if page.url contains '/przeklad-torunski/' %}aria-current="page"{% endif %}>Przekład Toruński</a>
       <a href="{{ '/o-nas/' | relative_url }}">O nas</a>
       <a href="{{ '/fundacja/' | relative_url }}">Fundacja</a>
@@ -46,7 +44,7 @@
 <footer class="site-footer">
  <div class="container footer-grid">
    <div><a class="footer-brand" href="{{ '/' | relative_url }}" aria-label="Świadome Chrześcijaństwo — strona główna"><img src="{{ '/assets/img/legacy-logo.jpg' | relative_url }}" width="271" height="77" alt="Wydawnictwo Świadome Chrześcijaństwo — Literatura i Klasyka Chrześcijańska" loading="lazy"></a></div>
-   <div><h3>Odkrywaj</h3><a href="{{ '/archiwum/' | relative_url }}">Archiwum</a><a href="{{ '/ksiazki/' | relative_url }}">Katalog książek</a><a href="{{ '/spiewnik/' | relative_url }}">Śpiewnik zborowy</a><a href="{{ '/czytelnia/' | relative_url }}">Artykuły i traktaty</a><a href="{{ '/broszury/' | relative_url }}">Broszury</a><a href="{{ '/przeklad-torunski/' | relative_url }}">Przekład Toruński</a></div>
+   <div><h3>Odkrywaj</h3><a href="{{ '/ksiazki/' | relative_url }}">Katalog książek</a><a href="{{ '/spiewnik/' | relative_url }}">Śpiewnik zborowy</a><a href="{{ '/broszury/' | relative_url }}">Broszury</a><a href="{{ '/przeklad-torunski/' | relative_url }}">Przekład Toruński</a></div>
    <div><h3>Informacje</h3><a href="{{ '/o-nas/' | relative_url }}">O wydawnictwie</a><a href="{{ '/fundacja/' | relative_url }}">Fundacja</a><a href="{{ '/kontakt/' | relative_url }}">Kontakt</a><a href="{{ '/polityka-prywatnosci/' | relative_url }}">Prywatność</a></div>
    <div><h3>Napisz do nas</h3><a class="footer-email" href="mailto:{{ site.data.site.publisher_email }}">{{ site.data.site.publisher_email }} ↗</a></div>
  </div>

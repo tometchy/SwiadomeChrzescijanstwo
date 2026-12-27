@@ -27,18 +27,16 @@ def test_original_catalog_snapshot_complete():
             assert data.get('description') is None or data.get('bibliographic_source') or data.get('description_source') == 'catalogue-title',p
             assert p.read_text(encoding='utf-8').split('---',2)[2].strip()==''
 
-def test_no_generated_articles_or_unsourced_prose():
-    # Before import no editorial articles exist; afterwards, each entry must
-    # point to a copied original and pass the independent strict audit.
-    articles=collection('_artykuly')
-    for p,data in articles:
-        assert data.get('imported_from_legacy') is True,p
-        assert data.get('source_verified') is True,p
-        assert data.get('source_url','').startswith('https://swch.pl/'),p
-        assert len(data.get('source_text_sha256',''))==64,p
-        assert '{% raw %}' in p.read_text(encoding='utf-8'),p
-    assert yaml.safe_load((ROOT/'_data/legacy_articles.yml').read_text())==[]
-    assert not any('subtitle' in x for x in yaml.safe_load((ROOT/'_data/archive.yml').read_text()))
+def test_reading_room_is_removed():
+    assert not (ROOT/'_artykuly').exists()
+    assert not (ROOT/'czytelnia').exists()
+    assert not (ROOT/'archiwum').exists()
+    assert not (ROOT/'_source_archive/swch').exists()
+    assert not (ROOT/'_historical_sources').exists()
+    for name in ('archive.yml', 'legacy_articles.yml', 'legacy_pages.yml', 'fallback_articles.yml'):
+        assert not (ROOT/'_data'/name).exists()
+    cfg=yaml.safe_load((ROOT/'_config.yml').read_text())
+    assert set(cfg['collections']) == {'ksiazki','broszury','piesni'}
 
 def test_seller_confirmed():
     data=yaml.safe_load((ROOT/'_data/site.yml').read_text())

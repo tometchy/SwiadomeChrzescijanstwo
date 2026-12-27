@@ -9,10 +9,7 @@ timezone: Europe/Warsaw
 markdown: kramdown
 permalink: pretty
 exclude:
-- _historical_sources
 - _large_parts
-- archiwum/swch
-- archiwum/wswch
 - README.md
 - Gemfile
 - Gemfile.lock
@@ -22,26 +19,17 @@ exclude:
 - '*.sh'
 - '*.py'
 - requirements-import.txt
-- migration-report.json
-- redirects.csv
 - tests
 - _source_archive
 - COVER_SOURCES.md
-- AUDYT_PIERWSZA_WERSJA.md
-- AUDYT.md
-- MERGE_NOTES.md
-- DEPLOY_CHECKLIST.md
-- MERGE_DATA.json
-- AUDYT_1DO1.md
-- STRICT_AUDIT.json
+- SPIEWNIK_README.md
+- _data/publisher_catalog_verified.json
 - _data/catalog_web_snapshot.json
-- .migration
 - DEPLOY_GITHUB_PAGES.md
 - .github
 plugins:
 - jekyll-seo-tag
 - jekyll-sitemap
-- jekyll-feed
 collections:
   piesni:
     output: true
@@ -49,15 +37,9 @@ collections:
   ksiazki:
     output: true
     permalink: /ksiazki/:name/
-  artykuly:
-    output: true
-    permalink: /czytelnia/:name/
   broszury:
     output: true
     permalink: /broszury/:name/
-  legacy_pages:
-    output: true
-    permalink: /archiwum/:name/
 defaults:
 - scope:
     path: ''
@@ -71,11 +53,6 @@ defaults:
     layout: book
 - scope:
     path: ''
-    type: artykuly
-  values:
-    layout: article
-- scope:
-    path: ''
     type: broszury
   values:
     layout: book
@@ -83,7 +60,3 @@ defaults:
     path: ''
   values:
     layout: default
-feed:
-  collections:
-    artykuly:
-      path: /feed.xml

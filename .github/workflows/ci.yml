@@ -2,11 +2,6 @@ name: CI — tests and Jekyll build
 on:
   push:
     branches: [master]
-    paths-ignore:
-      - 'assets/legacy/**'
-      - 'archiwum/swch/**'
-      - 'archiwum/wswch/**'
-      - '_source_archive/**'
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -23,13 +18,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-import.txt
       - run: python -m pip install -r requirements-import.txt pytest
-      - name: Testy importera i katalogów
+      - name: Testy katalogu i śpiewnika
         run: |
           python -m pytest -q tests/
           node --test tests/test_catalog_browser.cjs
           python scripts/validate_site.py
           python scripts/strict_audit.py
-          if [ -f migration-report.json ]; then python scripts/verify_reachable.py; fi
       - name: Generate authentic front covers before preview
         run: python scripts/generate_book_fronts.py
       - name: Regenerate transparent favicon
@@ -44,8 +38,12 @@ jobs:
         run: |
           python scripts/build_hymnal_epub.py --site _site
           python -m pytest -q tests/test_hymnal_epub.py
-      - name: Generate social previews in the test site
-        run: python scripts/build_social_previews.py --site _site
+      - name: Restore large downloadable assets
+        run: python scripts/rebuild_large_assets.py --output _site
+      - name: Generate social previews and validate published routes
+        run: |
+          python scripts/build_social_previews.py --site _site
+          python scripts/validate_build.py --site _site
       - name: Downloadable site preview (not a published website)
         uses: actions/upload-artifact@v4
         with:

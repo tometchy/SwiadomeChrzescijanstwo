@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build static Open Graph and X previews from the actual Jekyll output.
 
-Only pages rendered by the shared layout are touched. Original archives,
-page bodies, original pictures and EPUB content are not rewritten.
+Only pages rendered by the shared layout are touched. Page bodies,
+original pictures and EPUB content are not rewritten.
 """
 from __future__ import annotations
 
@@ -23,11 +23,9 @@ HYMNAL = "assets/img/spiewnik/okladka.jpg"
 HEAD = re.compile(r"<head\b[^>]*>.*?</head\s*>", re.I | re.S)
 SECTION = {
     "/ksiazki/": ("Wszystkie książki", "Katalog wydawniczy — książki i Biblie, autorzy, opisy i informacje o wydaniach."),
-    "/czytelnia/": ("Czytelnia Chrześcijanina", "Artykuły, traktaty, biografie, teologia i historia Kościoła."),
     "/broszury/": ("Broszury", "Katalog broszur wydawnictwa Świadome Chrześcijaństwo."),
     "/spiewnik/": ("Śpiewnik zborowy — Toruń", "Czytaj pieśni online, wyszukuj według numeru, tytułu lub tekstu i pobierz śpiewnik EPUB."),
     "/przeklad-torunski/": ("Toruński Przekład Nowego Przymierza", "Przekład dosłowny oparty na Textus Receptus. Informacje i pliki do pobrania."),
-    "/archiwum/": ("Archiwum stron", "Archiwalne publikacje i materiały Świadomego Chrześcijaństwa."),
 }
 
 
@@ -111,11 +109,6 @@ def choose_image(site, root_url, canonical, hint, soup, route, kind):
     candidates.append(hint.get("data-image", ""))
     if route == "/spiewnik/":
         candidates.append("/" + HYMNAL)
-    if kind == "artykuly":
-        for img in soup.select(".article-section article img"):
-            src = img.get("src", "")
-            if not re.search(r"logo|favicon|icon|spacer|button|banner|pixel", src, re.I):
-                candidates.append(src)
     for src in candidates:
         path = local_image(site, root_url, canonical, src)
         if path:
@@ -138,7 +131,7 @@ def metadata(site, path, soup, hint):
     kind = hint.get("data-kind", "")
     if not kind:
         # Collection paths also identify documents if Liquid omits collection metadata.
-        for prefix, collection in (("/spiewnik/piesni/", "piesni"), ("/ksiazki/", "ksiazki"), ("/broszury/", "broszury"), ("/czytelnia/", "artykuly")):
+        for prefix, collection in (("/spiewnik/piesni/", "piesni"), ("/ksiazki/", "ksiazki"), ("/broszury/", "broszury")):
             if route.startswith(prefix) and route != prefix:
                 kind = collection
                 break
@@ -166,17 +159,13 @@ def metadata(site, path, soup, hint):
         desc = desc or excerpt(soup.select_one(".book-additional-copy"))
         if not desc:
             desc = "Informacje o wydaniu i katalogu wydawnictwa." if kind == "ksiazki" else "Broszura w katalogu wydawnictwa."
-    elif kind == "artykuly":
-        prefix = author
-        desc = desc or excerpt(soup.select_one(".article-section article"))
-        desc = desc or "Artykuł z Czytelni Chrześcijanina."
     else:
         desc = desc or excerpt(soup.select_one("main .prose")) or excerpt(soup.select_one("main"))
     desc = shorten(" ".join(x for x in (prefix.rstrip(".") + "." if prefix else "", desc or SUBTITLE) if x))
     image_path, is_logo = choose_image(site, root_url, canonical, hint, soup, route, kind)
     alt = BRAND + " — " + SUBTITLE if is_logo else ("Okładka: " + title if kind in ("ksiazki", "broszury") else title)
     return {
-        "og:title": title, "og:description": desc, "og:type": "article" if kind == "artykuly" else "website",
+        "og:title": title, "og:description": desc, "og:type": "website",
         "og:url": canonical, "og:site_name": BRAND, "og:locale": "pl_PL",
         "og:image": urljoin(root_url, image_path), "og:image:secure_url": urljoin(root_url, image_path),
         "og:image:type": "image/jpeg", "og:image:width": "800", "og:image:height": "800", "og:image:alt": alt,
@@ -189,9 +178,6 @@ def build(site):
     site = site.resolve()
     total = 0
     for path in sorted(site.rglob("*.html")):
-        relative = path.relative_to(site)
-        if relative.parts[:2] in (("archiwum", "swch"), ("archiwum", "wswch")):
-            continue
         html = path.read_text(encoding="utf-8", errors="replace")
         if 'name="social-preview-source"' not in html:
             continue

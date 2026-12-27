@@ -13,5 +13,5 @@ Nr rachunku: 51175000120000000034138044
 Pytania dotyczące wydawnictwa / zamówień proszę kierować na adres brata@o2.pl ( brata@o2.pl).
 
 {% if site.data.fundacja_dokumenty %}{% for doc in site.data.fundacja_dokumenty %}
-- [{{ doc.title }}]({{ doc.url }})
+- [{{ doc.title }}]({% if doc.local %}{{ doc.url | relative_url | uri_escape }}{% else %}{{ doc.url }}{% endif %})
 {% endfor %}{% endif %}

@@ -25,7 +25,6 @@ class PreviewTests(unittest.TestCase):
             img("assets/img/legacy-logo.jpg", (270, 77), "white")
             img("assets/img/books/fronts/book.webp", (400, 600), "red")
             img("assets/img/spiewnik/okladka.jpg", (400, 600), "green")
-            img("assets/article.jpg", (600, 450), "blue")
             body = '<body><main><p>Tekst oryginalny &amp; niezmieniony.</p></main></body>'
             def page(route, title, kind="", extra="", html_body=body):
                 path = site / route.strip("/") / "index.html"
@@ -44,14 +43,8 @@ class PreviewTests(unittest.TestCase):
             hymn = page("/spiewnik/piesni/001/", "Pieśń &amp; pokój", "piesni", 'data-number="1"',
                         '<body><main><div data-epub-lyrics><p>Pierwsze słowa pieśni.</p></div></main></body>')
             hymnal = page("/spiewnik/", "Śpiewnik")
-            article = page("/czytelnia/art/", "Artykuł", "artykuly", 'data-author="Autor"',
-                           '<body><main><div class="article-section"><article><p>Oryginalny fragment tekstu artykułu do podglądu.</p>'
-                           '<img src="/SwiadomeChrzescijanstwo/assets/article.jpg"></article></div></main></body>')
             no_cover = page("/broszury/bez/", "Broszura", "broszury")
-            archived = page("/archiwum/swch/a/", "Archiwalna")
-            original_archive = archived.read_bytes()
-            self.assertEqual(build(site), 7)
-            self.assertEqual(archived.read_bytes(), original_archive)
+            self.assertEqual(build(site), 6)
             def tags(path):
                 raw = path.read_text(encoding="utf-8")
                 self.assertIn('<meta property="og:title" content="', raw[:3000])
@@ -72,7 +65,7 @@ class PreviewTests(unittest.TestCase):
                     self.assertEqual(image.size, (800, 800))
                     self.assertEqual(image.format, "JPEG")
                 return result
-            h, c, b, s, hs, a, n = map(tags, (home, catalog, book, hymn, hymnal, article, no_cover))
+            h, c, b, s, hs, n = map(tags, (home, catalog, book, hymn, hymnal, no_cover))
             self.assertEqual(h["og:title"], "Świadome Chrześcijaństwo")
             self.assertIn("Literatura i Klasyka", h["og:description"])
             self.assertEqual(c["og:title"], "Wszystkie książki")
@@ -83,9 +76,6 @@ class PreviewTests(unittest.TestCase):
             self.assertIn("Pierwsze słowa", s["og:description"])
             self.assertEqual(s["og:image"], h["og:image"])
             self.assertNotEqual(hs["og:image"], h["og:image"])
-            self.assertEqual(a["og:type"], "article")
-            self.assertIn("Oryginalny fragment", a["og:description"])
-            self.assertNotEqual(a["og:image"], h["og:image"])
             self.assertEqual(n["og:image"], h["og:image"])
             self.assertIn(body, home.read_text(encoding="utf-8"))
 

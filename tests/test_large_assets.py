@@ -1,45 +1,33 @@
 """Test preservation of original bytes for GitHub-compatible large downloads."""
 import hashlib
-import importlib.util
-import sys
 from pathlib import Path
-import types
+import sys
 import yaml
 import pytest
 
-ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('legacy_migration_for_large_assets',ROOT/'scripts/migrate_all.py')
-m=importlib.util.module_from_spec(spec)
-sys.modules[spec.name]=m
-spec.loader.exec_module(m)
-spec2=importlib.util.spec_from_file_location('rebuild_large_assets',ROOT/'scripts/rebuild_large_assets.py')
-r=importlib.util.module_from_spec(spec2)
-sys.modules[spec2.name]=r
-spec2.loader.exec_module(r)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.rebuild_large_assets import rebuild
 
-def test_binary_chunks_roundtrip(tmp_path, monkeypatch):
-    # Simulate an oversized TNP PDF without requiring a 126 MB fixture.
-    monkeypatch.setattr(m,'ROOT',tmp_path/'site')
-    monkeypatch.setattr(m,'LARGE_LIMIT',10)
-    monkeypatch.setattr(m,'CHUNK_SIZE',8)
-    monkeypatch.setattr(m,'SEEDS',['https://swch.pl/'])
-    source=tmp_path/'old'/'swch'
-    source.mkdir(parents=True)
-    (source/'index.html').write_text('<html><a href="biblia.pdf">PDF</a></html>')
-    data=b'%PDF-1.7\n' + bytes(range(100)) + b'%%EOF'
-    (source/'biblia.pdf').write_bytes(data)
-    site=tmp_path/'site'
-    (site/'_data').mkdir(parents=True)
-    args=types.SimpleNamespace(delay=0,offline_dir=str(tmp_path/'old'),max_asset_mb=2,max_total_mb=2,max_pages=5,max_assets=5,overwrite=False,fail_on_errors=False)
-    # Archive is generated, but strict publication must fail without full original 41+39 catalog.
-    with pytest.raises(RuntimeError, match='Odmowa oznaczenia migracji 1:1'):
-        m.mirror(args)
-    manifest=yaml.safe_load((site/'_data/large_assets.yml').read_text())
-    assert len(manifest)==1
-    assert len(manifest[0]['parts'])>1
-    assert all((site/p).stat().st_size<=8 for p in manifest[0]['parts'])
-    assert not (site/'assets/legacy/swch/biblia.pdf').exists()
-    output=site/'_site'
-    assert r.rebuild(site,output)==1
-    assert (output/'assets/legacy/swch/biblia.pdf').read_bytes()==data
-    assert manifest[0]['sha256']==hashlib.sha256(data).hexdigest()
+def test_binary_chunks_roundtrip(tmp_path):
+    data = b'%PDF-1.7\n' + bytes(range(100)) + b'%%EOF'
+    parts = []
+    for offset in range(0, len(data), 8):
+        part = f'_large_parts/{offset:04}.part'
+        path = tmp_path / part
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data[offset:offset+8])
+        parts.append(part)
+    target = '/assets/legacy/swch/tnp/tnp.pdf'
+    manifest = tmp_path / '_data/large_assets.yml'
+    manifest.parent.mkdir()
+    manifest.write_text(yaml.safe_dump([{'target': target, 'parts': parts, 'size': len(data),
+                                         'sha256': hashlib.sha256(data).hexdigest()}]))
+    output = tmp_path / '_site'
+    assert rebuild(tmp_path, output) == 1
+    assert (output / target.lstrip('/')).read_bytes() == data
+
+    (tmp_path / parts[0]).write_bytes(b'wrong')
+    with pytest.raises(ValueError, match='Checksum or size mismatch'):
+        rebuild(tmp_path, output)
+    assert not (output / target.lstrip('/')).exists()

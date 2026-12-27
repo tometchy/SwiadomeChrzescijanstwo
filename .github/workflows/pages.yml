@@ -3,9 +3,6 @@ name: Publish Jekyll to GitHub Pages
 on:
   push:
     branches: [master]
-  workflow_run:
-    workflows: ['Jednorazowa migracja treści swch.pl i wswch.pl']
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -20,29 +17,20 @@ concurrency:
 
 jobs:
   build-deploy:
-    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'master') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout latest default branch, including migration commit
+      - name: Checkout latest default branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - name: Do not publish an unimported version
-        shell: bash
-        run: |
-          if [ ! -f migration-report.json ]; then
-            echo 'Migration report missing: wait for the content migration workflow.'
-            exit 1
-          fi
-      - name: Verify exact captured sources before GitHub Pages preview
+      - name: Verify the publisher catalog and retained source files
         run: |
           python3 -m pip install --disable-pip-version-check beautifulsoup4 PyYAML Pillow
           python3 scripts/strict_audit.py
-          python3 scripts/verify_reachable.py
-          echo 'This GitHub Pages preview contains all verified captured material. Previously dead links remain recorded in migration-report.json.' >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/validate_site.py
       - name: Generate authentic cropped book covers
         run: python3 scripts/generate_book_fronts.py
       - name: Convert original favicon to gray transparent PNG
@@ -60,21 +48,13 @@ jobs:
           JEKYLL_ENV: production
       - name: Generate EPUB from Jekyll-rendered songs
         run: python3 scripts/build_hymnal_epub.py --site _site
-      - name: Restore exact archived HTML and assets outside Jekyll template processing
-        run: |
-          # Jekyll renders archiwum/index.html as the navigation page.
-          # Only exact source mirrors bypass Jekyll to preserve original bytes.
-          for source in swch wswch; do
-            if [ -d "archiwum/$source" ]; then
-              mkdir -p "_site/archiwum/$source"
-              cp -a "archiwum/$source/." "_site/archiwum/$source/"
-            fi
-          done
-          python3 scripts/rebuild_large_assets.py --output _site
+      - name: Restore large downloadable assets
+        run: python3 scripts/rebuild_large_assets.py --output _site
       - name: Build and validate social link previews
         run: |
           python3 tests/test_social_previews.py
           python3 scripts/build_social_previews.py --site _site
+          python3 scripts/validate_build.py --site _site
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

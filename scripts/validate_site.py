@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Szybki test danych i spójności źródeł Jekyll.
 
-Archiwalne pliki HTML mogą mieć oryginalne kodowanie inne niż UTF-8;
-nie zmieniamy ich bajtów. Porównuje je osobno strict_audit.py.
 """
 from pathlib import Path
 from collections import Counter
@@ -13,7 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 errors, counts = [], Counter()
 permalinks = {}
-for collection in ['_ksiazki', '_broszury', '_artykuly']:
+for collection in ['_ksiazki', '_broszury']:
     for f in sorted((ROOT/collection).glob('*.md')):
         content=f.read_text(encoding='utf-8')
         fm=re.match(r'^---\s*\n(.*?)\n---\s*\n',content,re.S)
@@ -34,8 +32,6 @@ for collection in ['_ksiazki', '_broszury', '_artykuly']:
                 errors.append(f'{f}: nieznany adres Allegro: {value}')
             if value and key=='cover_url' and value.startswith('/') and not (ROOT/value.lstrip('/')).is_file():
                 errors.append(f'{f}: nieistniejąca okładka: {value}')
-        if data.get('imported_from_legacy') and not data.get('source_url'):
-            errors.append(f'{f}: brak adresu źródłowego starego artykułu')
 for file in sorted(ROOT.rglob('*')):
     if not file.is_file() or any(x in file.parts for x in ('_source_archive', '_historical_sources', 'archiwum', '_large_parts', 'assets', '.git', '.venv', '_site', 'vendor', 'node_modules')):
         continue
